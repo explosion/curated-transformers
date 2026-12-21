@@ -32,6 +32,9 @@ def test_encoder_deepcopy(factories):
 
 
 @pytest.mark.slow
+@pytest.mark.skipif(
+    not hasattr(torch.jit, "script"), reason="TorchScript is not available"
+)
 @pytest.mark.parametrize("factories", ENCODER_FACTORIES)
 def test_encoder_torchscript(factories):
     # Use a small vocab to limit memory use.

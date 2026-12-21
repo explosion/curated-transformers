@@ -5,8 +5,17 @@ from torch import Tensor
 
 from ..errors import Errors
 
+_T = TypeVar("_T")
 
-@torch.jit.script
+
+def _script_if_available(cls: _T) -> _T:
+    # torch.jit.script was removed in PyTorch 2.16. Keep scripting the class
+    # where TorchScript is available, and use it as a plain class otherwise.
+    script = getattr(torch.jit, "script", None)
+    return script(cls) if script is not None else cls
+
+
+@_script_if_available
 class PyTorchTransformerOutput:
     """Padded output of the PyTorch Transformer encoders."""
 
